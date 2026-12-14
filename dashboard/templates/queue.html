@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Incident Queue</h1>
+<p class="muted">{{ incidents|length }} correlated incident(s) &middot; {{ alert_count }} underlying alert(s) &middot; <a href="{{ url_for('all_alerts') }}" style="color:var(--accent);">view all raw alerts</a></p>
+
+<div class="panel" style="padding:0;">
+  <table>
+    <tr><th>Severity</th><th>Incident</th><th>Source IP</th><th>Stages</th><th>Status</th><th>Detected</th></tr>
+    {% for inc in incidents %}
+    <tr>
+      <td><span class="badge sev-{{ inc['severity'] }}">{{ inc['severity'] }}</span></td>
+      <td><a class="row-link" href="{{ url_for('incident_detail', incident_id=inc['incident_id']) }}">{{ inc['title'] }}</a></td>
+      <td class="mono">{{ inc['src_ip'] }}</td>
+      <td>{{ inc['stage_count'] }} stages</td>
+      <td class="status-badge">{{ inc['status'] }}</td>
+      <td class="muted mono" style="font-size:0.8rem;">{{ inc['start_time'] }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">No incidents yet — run run_pipeline.py first.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

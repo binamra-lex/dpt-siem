@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DPT SOC Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0D1117;
+      --panel: #161B22;
+      --border: #30363D;
+      --text: #E6EDF3;
+      --muted: #8B949E;
+      --accent: #58A6FF;
+      --critical: #F85149;
+      --high: #FFA657;
+      --medium: #E3B341;
+      --low: #3FB950;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'IBM Plex Sans', sans-serif; background: var(--bg); color: var(--text); margin: 0; }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+    }
+    .brand { font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 1.05rem; letter-spacing: 0.02em; }
+    .brand span { color: var(--accent); }
+    header a { color: var(--muted); text-decoration: none; margin-left: 24px; font-size: 0.9rem; }
+    header a:hover { color: var(--text); }
+    main { max-width: 980px; margin: 0 auto; padding: 32px 24px 80px; }
+    h1 { font-size: 1.4rem; font-weight: 600; margin: 0 0 4px; }
+    .mono { font-family: 'IBM Plex Mono', monospace; }
+    .muted { color: var(--muted); }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 20px 24px; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #1C2128; }
+    a.row-link { color: var(--text); text-decoration: none; display: block; }
+    .badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 0.72rem; font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+    .sev-Critical { background: rgba(248,81,73,0.15); color: var(--critical); }
+    .sev-High { background: rgba(255,166,87,0.15); color: var(--high); }
+    .sev-Medium { background: rgba(227,179,65,0.15); color: var(--medium); }
+    .sev-Low { background: rgba(63,185,80,0.15); color: var(--low); }
+    .status-badge { font-size: 0.75rem; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+    select, textarea, button {
+      font-family: inherit; background: #0D1117; color: var(--text); border: 1px solid var(--border);
+      border-radius: 4px; padding: 8px 10px; font-size: 0.9rem;
+    }
+    button { background: var(--accent); color: #0D1117; font-weight: 600; cursor: pointer; border: none; padding: 9px 18px; }
+    textarea { width: 100%; min-height: 80px; margin: 8px 0; }
+    .stage-chip {
+      display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 0.78rem;
+      background: #1C2128; border: 1px solid var(--border); margin: 2px 4px 2px 0; font-family: 'IBM Plex Mono', monospace;
+    }
+    .timeline-item { border-left: 2px solid var(--border); padding: 0 0 20px 18px; margin-left: 6px; position: relative; }
+    .timeline-item::before { content: ""; position: absolute; left: -6px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand">DPT<span>::</span>SOC</span>
+    <a href="{{ url_for('queue') }}">Incident Queue</a>
+    <a href="{{ url_for('all_alerts') }}">All Alerts</a>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="muted"><a href="{{ url_for('queue') }}" style="color:var(--accent);text-decoration:none;">&larr; Incident Queue</a></p>
+<h1>{{ inc['title'] }} <span class="badge sev-{{ inc['severity'] }}">{{ inc['severity'] }}</span></h1>
+<p class="muted mono">{{ inc['incident_id'] }} &middot; {{ inc['start_time'] }} &rarr; {{ inc['end_time'] }}</p>
+
+<div class="panel">
+  <strong>Summary</strong>
+  <p style="margin:8px 0 12px;">{{ inc['summary'] }}</p>
+  <div>
+    {% for stage in stages %}
+    <span class="stage-chip">{{ stage }}</span>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel">
+  <strong>Timeline</strong>
+  <div style="margin-top:16px;">
+    {% for t in timeline %}
+    <div class="timeline-item">
+      <div class="mono muted" style="font-size:0.8rem;">{{ t['timestamp'] }}</div>
+      <div style="margin:4px 0;"><span class="badge sev-{{ t['severity'] }}">{{ t['severity'] }}</span> <strong>{{ t['stage'] }}</strong></div>
+      <div>{{ t['label'] }}</div>
+      <div class="muted" style="font-size:0.82rem;">{{ t['mitre'] }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel">
+  <strong>Triage</strong>
+  <form method="post" action="{{ url_for('triage', incident_id=inc['incident_id']) }}">
+    <label class="muted" style="display:block;margin:10px 0 4px;font-size:0.85rem;">Status</label>
+    <select name="status">
+      {% for s in ["New", "Acknowledged", "Escalated", "Closed - True Positive", "Closed - False Positive"] %}
+      <option value="{{ s }}" {{ "selected" if inc['status'] == s else "" }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <label class="muted" style="display:block;margin:14px 0 4px;font-size:0.85rem;">Analyst notes</label>
+    <textarea name="notes" placeholder="What did you find, what action was taken...">{{ inc['analyst_notes'] }}</textarea>
+    <button type="submit">Save triage</button>
+  </form>
+</div>
+{% endblock %}

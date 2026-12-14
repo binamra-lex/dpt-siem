@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>All Alerts</h1>
+<p class="muted">Every individual detection-rule hit, before correlation. {{ alerts|length }} total.</p>
+<div class="panel" style="padding:0;">
+  <table>
+    <tr><th>Severity</th><th>Rule</th><th>Source IP</th><th>MITRE ATT&amp;CK</th><th>Timestamp</th></tr>
+    {% for a in alerts %}
+    <tr>
+      <td><span class="badge sev-{{ a['severity'] }}">{{ a['severity'] }}</span></td>
+      <td>{{ a['rule_name'] }} <span class="muted mono" style="font-size:0.8rem;">({{ a['rule_id'] }})</span></td>
+      <td class="mono">{{ a['src_ip'] }}</td>
+      <td class="muted">{{ a['mitre'] }}</td>
+      <td class="muted mono" style="font-size:0.8rem;">{{ a['timestamp'] }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+[
+  {
+    "id": "R001",
+    "name": "Web Scanner / Attack Tool User-Agent Detected",
+    "type": "simple",
+    "match": {"source": "web_access", "action": "scanner_useragent"},
+    "severity": "Medium",
+    "mitre": "T1595 - Active Scanning",
+    "description": "A request used a User-Agent string associated with a known scanning/exploitation tool (sqlmap, nikto, nmap, etc.)."
+  },
+  {
+    "id": "R002",
+    "name": "Injection / Traversal Pattern in HTTP Request",
+    "type": "simple",
+    "match": {"source": "web_access", "action": "attack_pattern_in_request"},
+    "severity": "High",
+    "mitre": "T1190 - Exploit Public-Facing Application",
+    "description": "A request path or query string contained a SQL injection, XSS, or path traversal pattern."
+  },
+  {
+    "id": "R003",
+    "name": "Suspicious Long DNS Label (Possible Tunneling)",
+    "type": "simple",
+    "match": {"source": "dns", "action": "suspicious_long_label"},
+    "severity": "Medium",
+    "mitre": "T1071.004 - Application Layer Protocol: DNS",
+    "description": "A DNS query contained an unusually long subdomain label, a common sign of data encoded into DNS queries for tunneling or exfiltration."
+  },
+  {
+    "id": "R004",
+    "name": "SSH Brute Force Attempt",
+    "type": "threshold",
+    "match": {"source": "ssh_auth", "action": "failed_login"},
+    "group_by": "src_ip",
+    "threshold": 5,
+    "window_seconds": 300,
+    "severity": "High",
+    "mitre": "T1110 - Brute Force",
+    "description": "5 or more failed SSH logins from the same source IP within a 5-minute window."
+  },
+  {
+    "id": "R005",
+    "name": "Port Scan Detected",
+    "type": "threshold_distinct",
+    "match": {"source": "firewall", "action": "connection_denied"},
+    "group_by": "src_ip",
+    "distinct_field": "dest_port",
+    "threshold": 8,
+    "window_seconds": 120,
+    "severity": "Medium",
+    "mitre": "T1595.001 - Active Scanning: Scanning IP Blocks",
+    "description": "Denied connection attempts to 8 or more distinct ports from the same source IP within a 2-minute window."
+  },
+  {
+    "id": "R006",
+    "name": "Repeated DNS Tunneling-Pattern Queries",
+    "type": "threshold",
+    "match": {"source": "dns", "action": "suspicious_long_label"},
+    "group_by": "src_ip",
+    "threshold": 4,
+    "window_seconds": 300,
+    "severity": "High",
+    "mitre": "T1048 - Exfiltration Over Alternative Protocol",
+    "description": "4 or more long-label DNS queries from the same source IP within 5 minutes — a single long label could be coincidental, but repeated occurrences strongly suggest active tunneling."
+  }
+]

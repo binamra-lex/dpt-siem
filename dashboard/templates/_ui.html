@@ -1,0 +1,31 @@
+{# Shared bits: inline icons and the up/down change pill. #}
+{% macro icon(name, size=20) -%}
+<svg class="ic" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == 'pie' %}<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>
+{%- elif name == 'clipboard' %}<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 12h6M9 16h6"/>
+{%- elif name == 'alert' %}<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>
+{%- elif name == 'bell' %}<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+{%- elif name == 'search' %}<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+{%- elif name == 'arrow' %}<path d="M7 17L17 7M8 7h9v9"/>
+{%- elif name == 'check' %}<path d="M20 6L9 17l-5-5"/>
+{%- elif name == 'user' %}<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+{%- elif name == 'filter' %}<path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/>
+{%- elif name == 'export' %}<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/>
+{%- elif name == 'sort' %}<path d="M3 6h18M6 12h12M10 18h4"/>
+{%- elif name == 'prev' %}<path d="M15 18l-6-6 6-6"/>
+{%- elif name == 'next' %}<path d="M9 18l6-6-6-6"/>
+{%- elif name == 'x' %}<path d="M18 6L6 18M6 6l12 12"/>
+{%- elif name == 'dots' %}<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>
+{%- endif %}</svg>
+{%- endmacro %}
+
+{# bad_up: True when an increase is bad news (alerts, incidents), False when it is good (events read, closed cases). #}
+{% macro pill(delta, bad_up=True) -%}
+{%- if delta > 0 -%}<span class="dpill {{ 'bad' if bad_up else 'good' }}">&#8593; {{ delta }}</span>
+{%- elif delta < 0 -%}<span class="dpill {{ 'good' if bad_up else 'bad' }}">&#8595; {{ -delta }}</span>
+{%- else -%}<span class="dpill flat">0</span>{%- endif -%}
+{%- endmacro %}
+
+{% macro waves() -%}
+<svg class="waves" viewBox="0 0 160 70" fill="none" stroke="currentColor" stroke-width="0.8" aria-hidden="true"><path d="M0 60C30 20 60 70 90 35S140 10 160 25"/><path d="M0 52C30 12 60 62 90 27S140 2 160 17"/><path d="M0 44C30 4 60 54 90 19S140-6 160 9"/><path d="M0 36C30-4 60 46 90 11S140-14 160 1"/></svg>
+{%- endmacro %}

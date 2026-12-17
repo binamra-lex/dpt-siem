@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 venv/
 dashboard/dpt.db
+live-logs/
+dashboard/dpt-live.db

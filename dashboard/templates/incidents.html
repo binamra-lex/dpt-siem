@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, pill, waves %}
+{% block top_left %}<h1 class="page-title">Incidents</h1>{% endblock %}
+
+{% block content %}
+<div class="hcards" data-live>
+  {% for key, label, color, bad_up in [('new', 'New incidents', 'blue', True), ('ack', 'Acknowledged', 'orange', True), ('esc', 'Escalated', 'yellow', True), ('closed', 'Closed', 'green', False)] %}
+  <div class="hcard">
+    <div class="lab {{ color }}">{{ label }}</div>
+    <div class="hbody">{{ waves() }}<b data-k="h{{ key }}">{{ counts[key] }}</b><div class="hcol">{{ pill(d[key], bad_up) }}<span class="dim">Than last minute</span></div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<form class="tools" method="get" action="{{ url_for('incidents') }}">
+  <label class="search">{{ icon('search', 18) }}<input name="q" value="{{ q }}" placeholder="Search incidents" aria-label="Search incidents"></label>
+  <span class="count" data-live><b data-k="total">{{ total }}</b> <span class="dim">{{ 'incident' if total == 1 else 'incidents' }}</span></span>
+  {% for v in sel_sev %}<input type="hidden" name="sev" value="{{ v }}">{% endfor %}
+  {% for v in sel_status %}<input type="hidden" name="status" value="{{ v }}">{% endfor %}
+  <span class="grow"></span>
+  <a class="tbtn" href="{{ export_url }}">{{ icon('export', 18) }} Export</a>
+  <label class="tbtn">{{ icon('sort', 18) }} Sort:
+    <select name="sort" onchange="this.form.submit()" aria-label="Sort incidents">
+      {% for v, l in [('default', 'default'), ('newest', 'newest'), ('severity', 'severity'), ('stages', 'most stages')] %}
+      <option value="{{ v }}" {{ 'selected' if sort == v }}>{{ l }}</option>{% endfor %}
+    </select>
+  </label>
+</form>
+
+<div class="chiprow" data-live>
+  <span class="fbtn">{{ icon('filter', 17) }}</span>
+  {% for s in sev_options %}<a class="chip{{ ' on' if s in sel_sev }}" href="{{ toggle_url('sev', s) }}">{{ s }}{% if s in sel_sev %}{{ icon('x', 12) }}{% endif %}</a>{% endfor %}
+  {% for s in status_options %}<a class="chip{{ ' on' if s in sel_status }}" href="{{ toggle_url('status', s) }}">{{ s }}{% if s in sel_status %}{{ icon('x', 12) }}{% endif %}</a>{% endfor %}
+  {% if n_filters %}<a class="clear" href="{{ clear_url() }}">Clear all ({{ n_filters }})</a>{% endif %}
+  <span class="grow"></span>
+  <span class="pager">{{ page }} of {{ pages }}
+    <a class="pbtn{{ ' off' if page <= 1 }}" href="{{ page_url(page - 1) }}" aria-label="Previous page">{{ icon('prev', 16) }}</a>
+    <a class="pbtn{{ ' off' if page >= pages }}" href="{{ page_url(page + 1) }}" aria-label="Next page">{{ icon('next', 16) }}</a>
+  </span>
+</div>
+
+<div class="tbl-wrap"><div class="tbl" data-live>
+  <div class="tr th inc-cols"><span>Incident</span><span>Source</span><span>Severity</span><span>Stages</span><span>Detected</span><span>Status</span><span></span></div>
+  {% for r in rows %}
+  <div class="tr inc-cols" data-rid="{{ r.incident_id }}-{{ r.stage_count }}-{{ r.severity }}-{{ r.status }}">
+    <span><a class="link" href="{{ url_for('incident_detail', incident_id=r.incident_id) }}"><b>{{ r.incident_id }}</b></a><span class="sub">{{ r.title }}</span></span>
+    <span><b>{{ r.src_ip }}</b></span>
+    <span class="sevdot c-{{ r.severity }}">{{ r.severity }}</span>
+    <span>{{ r.stage_count }} of 5</span>
+    <span><b>{{ r.d_date }}</b><span class="sub">{{ r.d_time }}</span></span>
+    <span><span class="spill {{ r.status_class }}">{{ r.status_label }}</span></span>
+    <a class="more" href="{{ url_for('incident_detail', incident_id=r.incident_id) }}" aria-label="Open {{ r.incident_id }}">{{ icon('dots', 18) }}</a>
+  </div>
+  {% else %}
+  <div class="empty">
+    {% if n_filters or q %}No incidents match these filters. <a href="{{ clear_url() }}" style="color:var(--blue)">Clear filters</a>
+    {% else %}No incidents yet. One appears when a single IP trips three or more attack stages.{% endif %}
+  </div>
+  {% endfor %}
+</div></div>
+{% endblock %}

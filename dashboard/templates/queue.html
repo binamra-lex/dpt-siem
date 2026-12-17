@@ -1,23 +1,117 @@
 {% extends "base.html" %}
-{% block content %}
-<h1>Incident Queue</h1>
-<p class="muted">{{ incidents|length }} correlated incident(s) &middot; {{ alert_count }} underlying alert(s) &middot; <a href="{{ url_for('all_alerts') }}" style="color:var(--accent);">view all raw alerts</a></p>
+{% from "_ui.html" import icon, pill, waves %}
+{% block top_left %}
+<form class="search" action="{{ url_for('all_alerts') }}" method="get">{{ icon('search', 18) }}<input name="q" placeholder="Search alerts" aria-label="Search alerts"></form>
+<span class="today">Today, {{ today }}</span>
+{% endblock %}
 
-<div class="panel" style="padding:0;">
-  <table>
-    <tr><th>Severity</th><th>Incident</th><th>Source IP</th><th>Stages</th><th>Status</th><th>Detected</th></tr>
-    {% for inc in incidents %}
-    <tr>
-      <td><span class="badge sev-{{ inc['severity'] }}">{{ inc['severity'] }}</span></td>
-      <td><a class="row-link" href="{{ url_for('incident_detail', incident_id=inc['incident_id']) }}">{{ inc['title'] }}</a></td>
-      <td class="mono">{{ inc['src_ip'] }}</td>
-      <td>{{ inc['stage_count'] }} stages</td>
-      <td class="status-badge">{{ inc['status'] }}</td>
-      <td class="muted mono" style="font-size:0.8rem;">{{ inc['start_time'] }}</td>
-    </tr>
-    {% else %}
-    <tr><td colspan="6" class="muted">No incidents yet — run run_pipeline.py first.</td></tr>
-    {% endfor %}
-  </table>
+{% block content %}
+<div class="hello">
+  <div>
+    <h1>Hello, Analyst! &#128075;</h1>
+    <p class="dim">This is what's happening across your logs right now.</p>
+  </div>
+  <span class="chipbtn">Reading {{ source_label }}</span>
+</div>
+
+<div class="dash">
+  <div class="card stat white s1" data-live>
+    <div class="stat-top"><span>Total alerts</span><a class="circ" href="{{ url_for('all_alerts') }}" aria-label="Open alerts">{{ icon('arrow', 18) }}</a></div>
+    <div class="stat-mid"><span class="val" data-k="alerts">{{ m.alerts }}</span>{{ pill(d.alerts) }}</div>
+    <div class="stat-foot">vs last minute</div>
+  </div>
+  <div class="card stat s2" data-live>
+    <div class="stat-top"><span>Open incidents</span><a class="circ" href="{{ url_for('incidents') }}" aria-label="Open incidents">{{ icon('arrow', 18) }}</a></div>
+    <div class="stat-mid"><span class="val" data-k="open">{{ m.open }}</span>{{ pill(d.open) }}</div>
+    <div class="stat-foot">vs last minute</div>
+  </div>
+  <div class="card stat s3" data-live>
+    <div class="stat-top"><span>Attacker IPs</span><a class="circ" href="{{ url_for('all_alerts') }}" aria-label="Open alerts">{{ icon('arrow', 18) }}</a></div>
+    <div class="stat-mid"><span class="val" data-k="ips">{{ m.ips }}</span>{{ pill(d.ips) }}</div>
+    <div class="stat-foot">vs last minute</div>
+  </div>
+  <div class="card stat s4" data-live>
+    <div class="stat-top"><span>Events read</span><a class="circ" href="#live-events" aria-label="Jump to live events">{{ icon('arrow', 18) }}</a></div>
+    <div class="stat-mid"><span class="val" data-k="events">{{ m.events }}</span>{{ pill(d.events, bad_up=False) }}</div>
+    <div class="stat-foot">vs last minute</div>
+  </div>
+
+  <div class="card chart">
+    <div class="card-head">
+      <div><span class="h">Alert activity</span><span class="dim sm">{{ chart.subtitle }}</span></div>
+      <a class="circ light" href="{{ url_for('all_alerts') }}" aria-label="Open alerts">{{ icon('arrow', 20) }}</a>
+    </div>
+    <div data-live>
+      <div class="plot">
+        {% for t in chart.ticks %}<div class="gl" style="top: {{ loop.index0 * 25 }}%"><span class="yl">{{ t }}</span></div>{% endfor %}
+        <div class="bars">
+          {% for b in chart.bars %}
+          <div class="bar{{ ' peak' if b.peak }}{{ ' zero' if not b.count }}" data-tw="bar{{ loop.index0 }}" data-tv='{"height":"{{ b.h }}%"}' style="height: {{ b.h }}%"><span class="tip">{{ b.count }} alert{{ '' if b.count == 1 else 's' }}</span></div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="xl">{% for b in chart.bars %}<span>{{ b.label }}</span>{% endfor %}</div>
+    </div>
+  </div>
+
+  <div class="pair">
+    <div class="card big" data-live>
+      <span class="round">{{ icon('check', 22) }}</span>
+      <div>
+        <div class="bigval"><span style="margin:0;font-size:inherit;font-weight:inherit;" data-k="inc">{{ incident_total }}</span><span>{{ 'incident' if incident_total == 1 else 'incidents' }}</span></div>
+        <p class="bigsub dim"><span data-k="await">{{ awaiting }}</span> {{ 'incident' if awaiting == 1 else 'incidents' }} <em>{{ 'is' if awaiting == 1 else 'are' }} awaiting</em> triage.</p>
+      </div>
+    </div>
+    <div class="card big" data-live>
+      {{ waves() }}
+      <span class="round">{{ icon('user', 22) }}</span>
+      <div>
+        <div class="bigval"><span style="margin:0;font-size:inherit;font-weight:inherit;" data-k="src">{{ source_total }}</span><span>{{ 'source' if source_total == 1 else 'sources' }}</span></div>
+        <p class="bigsub dim"><span data-k="active">{{ active_sources }}</span> {{ 'source' if active_sources == 1 else 'sources' }} <em>{{ 'is' if active_sources == 1 else 'are' }} still active</em> in the last 2 minutes.</p>
+      </div>
+    </div>
+    <a class="linkdot" href="{{ url_for('incidents') }}" aria-label="Open incidents">{{ icon('arrow', 20) }}</a>
+  </div>
+
+  <div class="card donutc">
+    <div class="card-head">
+      <div><span class="h">Alerts by rule</span><span class="dim sm">Top {{ donut.segs|length or 5 }} detections</span></div>
+      <a class="circ light" href="{{ url_for('all_alerts') }}" aria-label="Open alerts">{{ icon('arrow', 20) }}</a>
+    </div>
+    <div class="donut-body" data-live>
+      <svg class="donut" viewBox="0 0 200 200" role="img" aria-label="Share of alerts by detection rule">
+        {% if donut.segs %}
+        <g transform="rotate(-90 100 100)">
+          {% for s in donut.segs %}
+          <circle cx="100" cy="100" r="68" pathLength="100" fill="none" stroke="{{ s.color }}" stroke-width="38"
+                  data-tw="seg{{ loop.index0 }}" data-tv='{"stroke-dasharray":"{{ s.len }} {{ 100 - s.len }}","stroke-dashoffset":"{{ s.offset }}"}'
+                  style="stroke-dasharray: {{ s.len }} {{ 100 - s.len }}; stroke-dashoffset: {{ s.offset }}"/>
+          {% endfor %}
+        </g>
+        {% for s in donut.segs %}{% if s.pct >= 6 %}<text x="{{ s.mx }}" y="{{ s.my }}">{{ s.pct }}%</text>{% endif %}{% endfor %}
+        {% else %}
+        <circle cx="100" cy="100" r="68" fill="none" stroke="#26262C" stroke-width="38"/>
+        {% endif %}
+      </svg>
+      <ul class="legend">
+        {% for s in donut.segs %}<li title="{{ s.name }}: {{ s.count }} alerts"><i style="background: {{ s.color }}"></i><span>{{ s.name }}</span></li>
+        {% else %}<li class="dim">No alerts yet</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="card logc" id="live-events">
+    <div class="card-head"><div><span class="h">Live events</span><span class="dim sm">Newest first, all four log sources</span></div></div>
+    <div data-live>
+      {% for e in stream %}
+      <div class="logrow" data-rid="{{ e.key }}">
+        <span class="dim">{{ e.time }}</span><span class="tag">{{ e.tag }}</span><span>{{ e.ip }}</span>
+        <span class="act{{ ' bad' if e.bad }}">{{ e.action }}</span><span class="hint">{{ e.hint }}</span>
+      </div>
+      {% else %}
+      <div class="empty">Waiting for log lines.</div>
+      {% endfor %}
+    </div>
+  </div>
 </div>
 {% endblock %}
